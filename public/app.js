@@ -26,6 +26,20 @@ function addMessage(text, type = "jr") {
   $("#messages").scrollTop = $("#messages").scrollHeight;
 }
 
+function demoReply(message) {
+  const normalized = message.toLowerCase();
+  if (normalized.includes("musica") || normalized.includes("spotify")) {
+    return "La sezione Musica è attiva in modalità demo. Il collegamento Spotify ufficiale verrà aggiunto in una fase successiva.";
+  }
+  if (normalized.includes("memoria") || normalized.includes("ricorda")) {
+    return "La memoria demo usa lo spazio locale del browser. Puoi consultarla, modificarla ed eliminarla dalla sezione Memoria.";
+  }
+  if (normalized.includes("ciao") || normalized.includes("buongiorno")) {
+    return "Buongiorno. Sono JR, il tuo assistente personale di prova.";
+  }
+  return "Richiesta ricevuta in modalità demo. Sono pronto a convogliare questa richiesta verso un modulo reale in una fase successiva.";
+}
+
 $("#chatForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const input = $("#chatInput");
@@ -40,11 +54,11 @@ $("#chatForm").addEventListener("submit", async (event) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message })
     });
+    if (!response.ok) throw new Error("API non disponibile");
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Errore del server");
     addMessage(data.reply);
   } catch (error) {
-    addMessage(`Errore locale: ${error.message}`);
+    addMessage(demoReply(message));
   } finally {
     $("#coreStatus").textContent = "Pronto";
   }
@@ -133,4 +147,4 @@ fetch("/api/health")
   .then((data) => {
     if (data.ok) $("#statusText").textContent = "JR ONLINE";
   })
-  .catch(() => $("#statusText").textContent = "MODALITÀ OFFLINE");
+  .catch(() => $("#statusText").textContent = "JR DEMO");
