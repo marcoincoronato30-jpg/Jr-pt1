@@ -79,11 +79,47 @@ function localCoreReply(message) {
   return null;
 }
 
-async function getAIReply(message) {
-  const response = await fetch(new URL("./api/chat", document.baseURI), {
+const conversationHistory = [];
+const backendUrlKey = "jr-backend-url";
+const backendTokenKey = "jr-backend-token";
+const savedBackendUrl = localStorage.getItem(backendUrlKey) || "";
+const backendUrlInput = $("#backendUrl");
+const backendTokenInput = $("#backendToken");
+const aiConsentInput = $("#aiConsent");
+const aiConnectionStatus = $("#aiConnectionStatus");
+backendUrlInput.value = savedBackendUrl;
+aiConsentInput.checked = localStorage.getItem("jr-ai-consent") === "true";
+if (savedBackendUrl) {
+  aiConnectionStatus.textContent = "URL backend salvato; inserisci il token temporaneo e verifica il collegamento.";
+}
+
+aiConsentInput.addEventListener("change", () => {
+  localStorage.setItem("jr-ai-consent", String(aiConsentInput.checked));
+});
+
+function getChatEndpoint() {
+  const configuredOrigin = backendUrlInput.value.trim() || savedBackendUrl;
+  if (!configuredOrigin) return new URL("./api/chat", document.baseURI);
+  const backend = new URL(configuredOrigin);
+  if (backend.protocol !== "https:" && backend.hostname !== "localhost" && backend.hostname !== "127.0.0.1") {
+    throw new Error("Il backend deve usare HTTPS.");
+  }
+  return new URL("/api/chat", backend.origin);
+}
+
+function getAccessHeaders(includeJson = true) {
+  const headers = {};
+  const accessToken = sessionStorage.getItem(backendTokenKey) || "";
+  if (includeJson) headers["Content-Type"] = "application/json";
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  return headers;
+}
+
+async function getAIReply(message, history) {
+  const response = await fetch(getChatEndpoint(), {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message })
+    headers: getAccessHeaders(),
+    body: JSON.stringify({ message, history })
   });
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) throw new Error("Backend AI non disponibile");
@@ -100,12 +136,18 @@ async function submitChatMessage(message, speakReply = false) {
   try {
     let reply = localCoreReply(message);
     if (!reply) {
-      try {
-        reply = await getAIReply(message);
-      } catch {
-        reply = "Non riesco a interpretare questa richiesta: il modello AI generativo non è configurato. Il core locale riconosce alcuni comandi; scrivi “aiuto” per consultarli.";
+      if (!aiConsentInput.checked) {
+        reply = "Per interpretare richieste libere con OpenAI, collega il backend nella sezione Sistema e attiva il consenso all'invio dei messaggi.";
+      } else {
+        try {
+          reply = await getAIReply(message, conversationHistory.slice(-10));
+        } catch (error) {
+          reply = `OpenAI non è raggiungibile: ${error.message}`;
+        }
       }
     }
+    conversationHistory.push({ role: "user", content: message }, { role: "assistant", content: reply });
+    if (conversationHistory.length > 20) conversationHistory.splice(0, conversationHistory.length - 20);
     addMessage(reply);
     if (speakReply) speakText(reply);
   } catch (error) {
@@ -114,6 +156,52 @@ async function submitChatMessage(message, speakReply = false) {
     $("#coreStatus").textContent = "IN ATTESA";
   }
 }
+
+$("#connectAI").addEventListener("click", async () => {
+  const token = backendTokenInput.value.trim();
+  const configuredOrigin = backendUrlInput.value.trim();
+  if (!token) {
+    aiConnectionStatus.textContent = "Inserisci il token di accesso creato sul backend Render.";
+    return;
+  }
+
+  try {
+    const backendUrl = configuredOrigin ? new URL(configuredOrigin) : new URL(document.baseURI);
+    if (backendUrl.protocol !== "https:" && backendUrl.hostname !== "localhost" && backendUrl.hostname !== "127.0.0.1") {
+      throw new Error("Il backend deve usare HTTPS.");
+    }
+    aiConnectionStatus.textContent = "Verifico il backend...";
+    const response = await fetch(new URL("/api/auth/check", backendUrl.origin), {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({})
+    });
+    if (!(response.headers.get("content-type") || "").includes("application/json")) {
+      throw new Error("Il backend JR non risponde a questo indirizzo.");
+    }
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Verifica del token non riuscita.");
+
+    sessionStorage.setItem(backendTokenKey, token);
+    if (configuredOrigin) {
+      localStorage.setItem(backendUrlKey, backendUrl.origin);
+      backendUrlInput.value = backendUrl.origin;
+    } else {
+      localStorage.removeItem(backendUrlKey);
+    }
+    $("#aiStatus").textContent = data.openAIConfigured
+      ? "Backend collegato; richieste libere inviate a OpenAI solo con consenso."
+      : "Backend raggiungibile ma la chiave OpenAI manca nei segreti Render.";
+    $("#aiBadge").textContent = data.openAIConfigured ? "OPENAI PRONTO" : "CHIAVE MANCANTE";
+    aiConnectionStatus.textContent = data.openAIConfigured
+      ? "Backend collegato. Attiva il consenso per usare OpenAI."
+      : "Token valido, ma il backend non ha ancora OPENAI_API_KEY.";
+    backendTokenInput.value = "";
+  } catch (error) {
+    sessionStorage.removeItem(backendTokenKey);
+    aiConnectionStatus.textContent = error.message || "Non riesco a verificare il backend.";
+  }
+});
 
 $("#chatForm").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -126,10 +214,14 @@ $("#chatForm").addEventListener("submit", (event) => {
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition;
 let voiceTranscriptReceived = false;
+let recorder;
+let recorderStream;
+let recordingTimeout;
+let isTranscribingVoice = false;
 
-function setListening(listening) {
+function setListening(listening, activeLabel = "ASCOLTO ATTIVO · TOCCA PER FERMARE") {
   $("#core").classList.toggle("listening", listening);
-  $("#listenLabel").textContent = listening ? "ASCOLTO ATTIVO · TOCCA PER FERMARE" : "PARLA CON JR";
+  $("#listenLabel").textContent = listening ? activeLabel : "PARLA CON JR";
   $("#listenButton").setAttribute("aria-pressed", String(listening));
   $("#listenButton").setAttribute("aria-label", listening ? "Interrompi ascolto" : "Avvia riconoscimento vocale");
   $("#coreStatus").textContent = listening ? "TI ASCOLTO" : "IN ATTESA";
@@ -147,14 +239,101 @@ function speakText(text) {
   window.speechSynthesis.speak(utterance);
 }
 
+async function transcribeRecording(blob) {
+  if (blob.size > 8_000_000) {
+    addMessage("La registrazione è troppo grande. Prova con un messaggio vocale più breve.");
+    return;
+  }
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Non riesco a leggere la registrazione."));
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(blob);
+  });
+  const audioBase64 = dataUrl.split(",")[1];
+  if (!audioBase64) throw new Error("Registrazione audio non valida.");
+
+  $("#coreStatus").textContent = "TRASCRIZIONE";
+  const endpoint = getChatEndpoint();
+  const response = await fetch(new URL("/api/transcribe", endpoint.origin), {
+    method: "POST",
+    headers: getAccessHeaders(),
+    body: JSON.stringify({ audioBase64, mimeType: blob.type })
+  });
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) throw new Error("Backend vocale non disponibile.");
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Trascrizione non riuscita.");
+  if (typeof data.text !== "string" || !data.text.trim()) throw new Error("Non ho riconosciuto parole nella registrazione.");
+  await submitChatMessage(data.text.trim(), true);
+}
+
+async function startServerRecording() {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    addMessage("Questo browser non supporta la registrazione vocale. Usa un browser aggiornato o scrivi il messaggio.");
+    return;
+  }
+  if (!aiConsentInput.checked || !sessionStorage.getItem(backendTokenKey)) {
+    addMessage("Su questo browser il riconoscimento vocale richiede il backend OpenAI. Collega JR e attiva il consenso nella sezione Sistema.");
+    return;
+  }
+
+  recorderStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const mimeType = typeof MediaRecorder.isTypeSupported === "function"
+    ? ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg"].find((type) => MediaRecorder.isTypeSupported(type))
+    : undefined;
+  recorder = mimeType ? new MediaRecorder(recorderStream, { mimeType }) : new MediaRecorder(recorderStream);
+  const chunks = [];
+  recorder.ondataavailable = (event) => {
+    if (event.data.size) chunks.push(event.data);
+  };
+  recorder.onstart = () => {
+    setListening(true, "REGISTRO · TOCCA PER FERMARE");
+    recordingTimeout = window.setTimeout(() => {
+      if (recorder?.state === "recording") recorder.stop();
+    }, 30_000);
+  };
+  recorder.onerror = (event) => {
+    addMessage(`Errore di registrazione: ${event.error?.message || "microfono non disponibile"}.`);
+  };
+  recorder.onstop = async () => {
+    window.clearTimeout(recordingTimeout);
+    const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+    recorder = null;
+    recorderStream?.getTracks().forEach((track) => track.stop());
+    recorderStream = null;
+    setListening(false);
+    isTranscribingVoice = true;
+    $("#listenButton").disabled = true;
+    try {
+      await transcribeRecording(blob);
+    } catch (error) {
+      addMessage(`Non riesco a trascrivere la voce: ${error.message}`);
+    } finally {
+      isTranscribingVoice = false;
+      $("#listenButton").disabled = false;
+      $("#coreStatus").textContent = "IN ATTESA";
+    }
+  };
+  recorder.start(250);
+}
+
 $("#listenButton").addEventListener("click", () => {
+  if (isTranscribingVoice) return;
+  if (recorder?.state === "recording") {
+    recorder.stop();
+    return;
+  }
   if (recognition) {
     recognition.stop();
     return;
   }
   if (!SpeechRecognition) {
-    addMessage("Il riconoscimento vocale non è supportato da questo browser. Prova Chrome o Edge aggiornato, oppure scrivi il messaggio.");
-    $("#voiceStatus").textContent = "Questo browser non espone il riconoscimento vocale.";
+    startServerRecording().catch((error) => {
+      recorderStream?.getTracks().forEach((track) => track.stop());
+      recorderStream = null;
+      addMessage(`Non riesco ad avviare il microfono: ${error.message}`);
+    });
     return;
   }
 

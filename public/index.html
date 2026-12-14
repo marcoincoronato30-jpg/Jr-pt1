@@ -106,13 +106,31 @@
               <div><span><b>Schermo</b><small>Permesso non richiesto</small></span><i>OFF</i></div>
               <div><span><b>Controllo computer</b><small>Modulo non disponibile</small></span><i>OFF</i></div>
               <div><span><b>Memoria locale</b><small>Salvataggio nel browser</small></span><i class="on">ON</i></div>
-              <div><span><b>Modello AI</b><small>Non collegato: il core offline interpreta solo comandi supportati</small></span><i>NON CONFIGURATO</i></div>
+              <div><span><b>Modello AI</b><small id="aiStatus">Non collegato: il core offline interpreta solo comandi supportati</small></span><i id="aiBadge">NON CONFIGURATO</i></div>
               <div><span><b>Musica</b><small>JR Synth genera una demo audio originale nel browser</small></span><i>DEMO AUDIO</i></div>
             </div>
             <div class="install-card">
               <div><b>Installa JR sul dispositivo</b><small id="installHint">PWA: puoi aggiungerla alla schermata Home o Start.</small></div>
               <button class="secondary" id="installButton" type="button">Installa</button>
             </div>
+            <section class="ai-config" aria-labelledby="aiConfigTitle">
+              <h3 id="aiConfigTitle">Collega OpenAI</h3>
+              <p>Inserisci l'indirizzo del backend Render e il token di accesso JR. La chiave OpenAI resta sul server e non va incollata qui.</p>
+              <label>
+                URL backend
+                <input id="backendUrl" type="url" inputmode="url" placeholder="https://nome-servizio.onrender.com" autocomplete="url" />
+              </label>
+              <label>
+                Token di accesso JR
+                <input id="backendToken" type="password" autocomplete="off" />
+              </label>
+              <label class="ai-consent">
+                <input id="aiConsent" type="checkbox" />
+                <span>Acconsento a inviare a OpenAI le richieste libere e il contesto recente; se serve, anche registrazioni vocali di massimo 30 secondi. I comandi locali restano sul dispositivo.</span>
+              </label>
+              <button class="secondary" id="connectAI" type="button">Verifica collegamento</button>
+              <p class="ai-connection-status" id="aiConnectionStatus" aria-live="polite">Backend non collegato.</p>
+            </section>
           </section>
         </div>
         <nav class="module-nav" aria-label="Moduli JR">

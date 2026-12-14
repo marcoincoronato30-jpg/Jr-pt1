@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: jr-jarveis
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+      - key: OPENAI_TRANSCRIPTION_MODEL
+        value: gpt-4o-mini-transcribe
+      - key: JR_ACCESS_TOKEN
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://marcoincoronato30-jpg.github.io
