@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07131f" />
+    <title>JR - Assistente personale</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="scanline"></div>
+    <main class="shell">
+      <aside class="rail" aria-label="Navigazione principale">
+        <button class="brand" data-view="console" aria-label="JR Console">JR</button>
+        <nav>
+          <button class="nav-item active" data-view="console">Console</button>
+          <button class="nav-item" data-view="memory">Memoria</button>
+          <button class="nav-item" data-view="music">Musica</button>
+          <button class="nav-item" data-view="settings">Sistema</button>
+        </nav>
+        <div class="privacy-dot" title="Nessuna funzione sensibile attiva">
+          <span></span>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">JARVEIS SYSTEM</p>
+            <h1 id="viewTitle">Console</h1>
+          </div>
+          <div class="status"><span></span><b id="statusText">JR ONLINE</b></div>
+        </header>
+
+        <div class="view active" id="consoleView">
+          <section class="console-grid">
+            <div class="core-panel panel">
+              <div class="core" id="core" aria-label="Nucleo JR">
+                <div class="orbit orbit-a"></div>
+                <div class="orbit orbit-b"></div>
+                <div class="core-inner"><span>JR</span></div>
+              </div>
+              <div class="core-status">
+                <small>STATO CORE</small>
+                <strong id="coreStatus">Pronto</strong>
+              </div>
+              <button class="listen-button" id="listenButton">
+                <span class="mic-icon">◉</span>
+                <span id="listenLabel">Attiva ascolto demo</span>
+              </button>
+            </div>
+
+            <div class="conversation panel">
+              <div class="conversation-head">
+                <h2>Conversazione</h2>
+                <span>DEMO LOCALE</span>
+              </div>
+              <div class="messages" id="messages" aria-live="polite">
+                <article class="message jr">
+                  <div class="message-mark">JR</div>
+                  <p>Sistemi disponibili. In attesa della tua richiesta.</p>
+                </article>
+              </div>
+              <form class="composer" id="chatForm">
+                <input id="chatInput" autocomplete="off" placeholder="Scrivi a JR..." aria-label="Messaggio" />
+                <button type="submit" aria-label="Invia">Invia</button>
+              </form>
+            </div>
+          </section>
+        </div>
+
+        <div class="view" id="memoryView">
+          <section class="panel content-panel">
+            <div class="section-head">
+              <div><p class="eyebrow">JR MEMORY</p><h2>Memoria locale</h2></div>
+              <button class="secondary" id="clearMemory">Cancella tutto</button>
+            </div>
+            <form class="memory-form" id="memoryForm">
+              <select id="memoryCategory" aria-label="Categoria">
+                <option value="temporanea">Temporanea</option>
+                <option value="personale">Personale</option>
+                <option value="progetti">Progetti</option>
+                <option value="abitudini">Abitudini</option>
+              </select>
+              <input id="memoryText" placeholder="Inserisci un ricordo..." />
+              <button type="submit">Salva</button>
+            </form>
+            <div class="memory-list" id="memoryList"></div>
+          </section>
+        </div>
+
+        <div class="view" id="musicView">
+          <section class="panel content-panel">
+            <div class="section-head">
+              <div><p class="eyebrow">JR MUSIC</p><h2>Centro musicale</h2></div>
+              <span class="tag">DEMO</span>
+            </div>
+            <div class="music-grid">
+              <div class="album-art"><span>JR</span></div>
+              <div class="player">
+                <p>SONG / DEMO</p>
+                <h3 id="trackName">Cinematic Protocol</h3>
+                <div class="progress"><span></span></div>
+                <div class="controls">
+                  <button id="previousTrack" aria-label="Precedente">‹</button>
+                  <button class="play" id="playTrack" aria-label="Riproduci">▶</button>
+                  <button id="nextTrack" aria-label="Successiva">›</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="view" id="settingsView">
+          <section class="panel content-panel">
+            <div class="section-head"><div><p class="eyebrow">JR SYSTEM</p><h2>Permessi e moduli</h2></div></div>
+            <div class="settings-list">
+              <div><span><b>Microfono</b><small>Non attivo</small></span><i>OFF</i></div>
+              <div><span><b>Schermo</b><small>Permesso non richiesto</small></span><i>OFF</i></div>
+              <div><span><b>Controllo computer</b><small>Modulo non disponibile</small></span><i>OFF</i></div>
+              <div><span><b>Memoria locale</b><small>Salvataggio nel browser</small></span><i class="on">ON</i></div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
