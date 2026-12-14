@@ -9,7 +9,7 @@ document.querySelectorAll(".nav-item, .brand").forEach((button) => {
     document.querySelector(`.nav-item[data-view="${viewName}"]`)?.classList.add("active");
     $(`#${viewName}View`)?.classList.add("active");
     $("#viewTitle").textContent = {
-      console: "Console",
+      console: "J.A.R.V.E.I.S.",
       memory: "Memoria",
       music: "Musica",
       settings: "Sistema"
@@ -67,7 +67,8 @@ $("#chatForm").addEventListener("submit", async (event) => {
 $("#listenButton").addEventListener("click", () => {
   const listening = $("#core").classList.toggle("listening");
   $("#listenLabel").textContent = listening ? "Ascolto demo attivo" : "Attiva ascolto demo";
-  $("#coreStatus").textContent = listening ? "Ascolto demo" : "Pronto";
+  $("#listenButton").setAttribute("aria-pressed", String(listening));
+  $("#coreStatus").textContent = listening ? "ASCOLTO DEMO" : "IN ATTESA";
   $("#statusText").textContent = listening ? "ASCOLTO DEMO" : "JR ONLINE";
 });
 
@@ -145,6 +146,6 @@ renderMemory();
 fetch("/api/health")
   .then((response) => response.json())
   .then((data) => {
-    if (data.ok) $("#statusText").textContent = "JR ONLINE";
+    if (data.ok) $("#statusText").textContent = "SYSTEM ONLINE";
   })
   .catch(() => $("#statusText").textContent = "JR DEMO");

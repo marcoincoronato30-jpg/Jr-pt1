@@ -5,67 +5,49 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#07131f" />
     <title>JR - Assistente personale</title>
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="./landing.css" />
   </head>
   <body>
-    <div class="scanline"></div>
-    <main class="shell">
-      <aside class="rail" aria-label="Navigazione principale">
+    <main class="app-shell">
+      <header class="topbar">
         <button class="brand" data-view="console" aria-label="JR Console">JR</button>
-        <nav>
-          <button class="nav-item active" data-view="console">Console</button>
-          <button class="nav-item" data-view="memory">Memoria</button>
-          <button class="nav-item" data-view="music">Musica</button>
-          <button class="nav-item" data-view="settings">Sistema</button>
-        </nav>
-        <div class="privacy-dot" title="Nessuna funzione sensibile attiva">
-          <span></span>
-        </div>
-      </aside>
+        <div class="status"><span></span><b id="statusText">SYSTEM ONLINE</b></div>
+      </header>
 
       <section class="workspace">
-        <header class="topbar">
-          <div>
-            <p class="eyebrow">JARVEIS SYSTEM</p>
-            <h1 id="viewTitle">Console</h1>
-          </div>
-          <div class="status"><span></span><b id="statusText">JR ONLINE</b></div>
-        </header>
-
         <div class="view active" id="consoleView">
-          <section class="console-grid">
-            <div class="core-panel panel">
-              <div class="core" id="core" aria-label="Nucleo JR">
-                <div class="orbit orbit-a"></div>
-                <div class="orbit orbit-b"></div>
-                <div class="core-inner"><span>JR</span></div>
-              </div>
-              <div class="core-status">
-                <small>STATO CORE</small>
-                <strong id="coreStatus">Pronto</strong>
-              </div>
-              <button class="listen-button" id="listenButton">
-                <span class="mic-icon">◉</span>
-                <span id="listenLabel">Attiva ascolto demo</span>
-              </button>
+          <section class="hero">
+            <h1 id="viewTitle">J.A.R.V.E.I.S.</h1>
+            <p class="subtitle">PERSONAL INTELLIGENCE SYSTEM</p>
+
+            <div class="core" id="core" aria-label="Nucleo JR">
+              <div class="orbit orbit-outer"></div>
+              <div class="orbit orbit-middle"></div>
+              <div class="orbit orbit-inner"></div>
+              <div class="core-inner"></div>
             </div>
 
-            <div class="conversation panel">
-              <div class="conversation-head">
-                <h2>Conversazione</h2>
-                <span>DEMO LOCALE</span>
-              </div>
-              <div class="messages" id="messages" aria-live="polite">
-                <article class="message jr">
-                  <div class="message-mark">JR</div>
-                  <p>Sistemi disponibili. In attesa della tua richiesta.</p>
-                </article>
-              </div>
-              <form class="composer" id="chatForm">
-                <input id="chatInput" autocomplete="off" placeholder="Scrivi a JR..." aria-label="Messaggio" />
-                <button type="submit" aria-label="Invia">Invia</button>
-              </form>
+            <div class="core-status" id="coreStatus">IN ATTESA</div>
+          </section>
+
+          <section class="conversation panel">
+            <div class="conversation-head">
+              <h2>JR COMMUNICATION</h2>
+              <span>DEMO</span>
             </div>
+            <div class="messages" id="messages" aria-live="polite">
+              <article class="message jr">
+                <p>JR: Sistemi inizializzati. Buongiorno. Sono Jarveis. Come posso assisterti?</p>
+              </article>
+            </div>
+            <form class="composer" id="chatForm">
+              <input id="chatInput" autocomplete="off" placeholder="Scrivi un messaggio..." aria-label="Messaggio" />
+              <button type="submit" aria-label="Invia messaggio">➤</button>
+            </form>
+            <button class="listen-button" id="listenButton" aria-label="Attiva ascolto demo">
+              <span class="mic-icon">◉</span>
+              <span id="listenLabel">ATTIVA ASCOLTO DEMO</span>
+            </button>
           </section>
         </div>
 
@@ -122,8 +104,14 @@
             </div>
           </section>
         </div>
+        <nav class="module-nav" aria-label="Moduli JR">
+          <button class="nav-item active" data-view="console">Console</button>
+          <button class="nav-item" data-view="memory">Memoria</button>
+          <button class="nav-item" data-view="music">Musica</button>
+          <button class="nav-item" data-view="settings">Sistema</button>
+        </nav>
       </section>
     </main>
-    <script src="/app.js"></script>
+    <script src="./app.js"></script>
   </body>
 </html>
