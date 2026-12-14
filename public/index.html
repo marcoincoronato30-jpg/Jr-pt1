@@ -3,7 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#07131f" />
+    <meta name="theme-color" content="#080d17" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/jr.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <title>JR - Assistente personale</title>
     <link rel="stylesheet" href="./landing.css" />
   </head>
@@ -44,9 +49,9 @@
               <input id="chatInput" autocomplete="off" placeholder="Scrivi un messaggio..." aria-label="Messaggio" />
               <button type="submit" aria-label="Invia messaggio">➤</button>
             </form>
-            <button class="listen-button" id="listenButton" aria-label="Attiva ascolto demo">
+            <button class="listen-button" id="listenButton" aria-label="Avvia riconoscimento vocale" aria-pressed="false">
               <span class="mic-icon">◉</span>
-              <span id="listenLabel">ATTIVA ASCOLTO DEMO</span>
+              <span id="listenLabel">PARLA CON JR</span>
             </button>
           </section>
         </div>
@@ -81,7 +86,7 @@
               <div class="album-art"><span>JR</span></div>
               <div class="player">
                 <p>SONG / DEMO</p>
-                <h3 id="trackName">Cinematic Protocol</h3>
+                <h3 id="trackName">Cinematic Protocol · JR Synth</h3>
                 <div class="progress"><span></span></div>
                 <div class="controls">
                   <button id="previousTrack" aria-label="Precedente">‹</button>
@@ -97,10 +102,16 @@
           <section class="panel content-panel">
             <div class="section-head"><div><p class="eyebrow">JR SYSTEM</p><h2>Permessi e moduli</h2></div></div>
             <div class="settings-list">
-              <div><span><b>Microfono</b><small>Non attivo</small></span><i>OFF</i></div>
+              <div><span><b>Microfono</b><small id="voiceStatus">Si attiva solo quando premi Parla con JR</small></span><i>RICHIESTA SU AZIONE</i></div>
               <div><span><b>Schermo</b><small>Permesso non richiesto</small></span><i>OFF</i></div>
               <div><span><b>Controllo computer</b><small>Modulo non disponibile</small></span><i>OFF</i></div>
               <div><span><b>Memoria locale</b><small>Salvataggio nel browser</small></span><i class="on">ON</i></div>
+              <div><span><b>Modello AI</b><small>Non collegato: il core offline interpreta solo comandi supportati</small></span><i>NON CONFIGURATO</i></div>
+              <div><span><b>Musica</b><small>JR Synth genera una demo audio originale nel browser</small></span><i>DEMO AUDIO</i></div>
+            </div>
+            <div class="install-card">
+              <div><b>Installa JR sul dispositivo</b><small id="installHint">PWA: puoi aggiungerla alla schermata Home o Start.</small></div>
+              <button class="secondary" id="installButton" type="button">Installa</button>
             </div>
           </section>
         </div>

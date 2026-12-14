@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#080d17"/>
+  <circle cx="256" cy="256" r="205" fill="none" stroke="#04d9ee" stroke-opacity=".65" stroke-width="8"/>
+  <circle cx="256" cy="256" r="154" fill="none" stroke="#55cfff" stroke-width="5"/>
+  <circle cx="256" cy="256" r="82" fill="#04d9ee"/>
+  <text x="256" y="278" text-anchor="middle" fill="#080d17" font-family="Arial,sans-serif" font-size="54" font-weight="700">JR</text>
+</svg>

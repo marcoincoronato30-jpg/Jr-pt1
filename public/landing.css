@@ -177,8 +177,11 @@ button { -webkit-tap-highlight-color: transparent; }
 .settings-list div { display: flex; min-height: 62px; align-items: center; justify-content: space-between; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; }
 .settings-list span { display: grid; gap: 4px; }
 .settings-list small { color: var(--muted); }
-.settings-list i { color: var(--muted); font-size: 10px; font-style: normal; }
+.settings-list i { max-width: 115px; color: var(--muted); font-size: 10px; font-style: normal; line-height: 1.4; text-align: right; overflow-wrap: anywhere; }
 .settings-list i.on { color: var(--green); }
+.install-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+.install-card > div { display: grid; gap: 5px; }
+.install-card small { color: var(--muted); line-height: 1.4; }
 
 @keyframes rotate { to { transform: rotate(360deg); } }
 @keyframes pulse { 50% { transform: scale(1.06); opacity: 0.84; } }

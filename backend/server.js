@@ -11,6 +11,8 @@ const mimeTypes = {
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".png": "image/png",
   ".svg": "image/svg+xml"
 };
 
@@ -42,25 +44,16 @@ function readJson(request) {
   });
 }
 
-function demoReply(message) {
-  const normalized = message.toLowerCase();
-  if (normalized.includes("musica") || normalized.includes("spotify")) {
-    return "La sezione Musica e attiva in modalita demo. Per Spotify sara necessario completare un collegamento OAuth ufficiale.";
-  }
-  if (normalized.includes("memoria") || normalized.includes("ricorda")) {
-    return "La memoria demo usa lo spazio locale del browser. Puoi consultarla, modificarla ed eliminarla dalla sezione Memoria.";
-  }
-  if (normalized.includes("ciao") || normalized.includes("buongiorno")) {
-    return "Buongiorno. Sono JR, il tuo assistente personale di prova.";
-  }
-  return "Richiesta ricevuta in modalità demo. Sono pronto a convogliare questa richiesta verso un modulo reale in una fase successiva.";
-}
-
 const server = http.createServer(async (request, response) => {
   const url = new URL(request.url, `http://${request.headers.host || "localhost"}`);
 
   if (request.method === "GET" && url.pathname === "/api/health") {
-    sendJson(response, 200, { ok: true, mode: "demo", modules: ["core", "memory", "voice", "music"] });
+    sendJson(response, 200, {
+      ok: true,
+      mode: "local-only",
+      aiAvailable: false,
+      modules: ["core", "memory", "voice", "music"]
+    });
     return;
   }
 
@@ -72,7 +65,9 @@ const server = http.createServer(async (request, response) => {
         sendJson(response, 400, { error: "Inserisci un messaggio." });
         return;
       }
-      sendJson(response, 200, { reply: demoReply(message), mode: "demo" });
+      sendJson(response, 503, {
+        error: "Il modello AI generativo non è configurato sul server. JR userà solo i comandi locali supportati."
+      });
     } catch (error) {
       sendJson(response, 400, { error: error.message });
     }
